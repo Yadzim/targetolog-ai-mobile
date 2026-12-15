@@ -1,25 +1,43 @@
 {
   "expo": {
-    "name": "targetolog-ai-mobile",
-    "slug": "targetolog-ai-mobile",
+    "name": "targetolog.ai",
+    "slug": "targetolog-ai",
+    "scheme": "targetologai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "ai.targetolog.app",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
-      "predictiveBackGestureEnabled": false
+      "package": "ai.targetolog.app",
+      "adaptiveIcon": { "backgroundColor": "#060A16", "foregroundImage": "./assets/adaptive-icon.png" },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
+    "plugins": [
+      "expo-router",
+      ["expo-secure-store", { "configureAndroidBackup": false, "faceIDPermission": false }],
+      "expo-localization",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 96,
+          "backgroundColor": "#F2F3F7",
+          "dark": { "backgroundColor": "#000000", "image": "./assets/splash.png" }
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
   }
 }
