@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Appearance, useColorScheme } from "react-native";
+import { Appearance, Platform, useColorScheme } from "react-native";
 
 /* One look for both phones: what One UI and iOS share. Surfaces part by their fill, never by a border or a shadow.
    In the dark the page is true black, so an OLED screen leaves those pixels off. The blue is the cabinet's own. */
@@ -48,7 +48,8 @@ export function ThemeProvider({ initial, children }: { initial: ThemePref; child
   // What the phone itself draws (iOS's glass tab bar and headers, the keyboard, Android's system dialogs) follows the
   // phone's mode, not this app's. Chosen here, the app's choice is handed to the phone for this app's windows.
   useEffect(() => {
-    Appearance.setColorScheme(pref === "system" ? "auto" : pref);
+    // The web preview has no phone parts to hand it to.
+    if (Platform.OS !== "web") Appearance.setColorScheme(pref === "system" ? "auto" : pref);
   }, [pref]);
   const isDark = pref === "system" ? phone === "dark" : pref === "dark";
   const value = useMemo(() => ({ c: isDark ? dark : light, dark: isDark, pref, setPref }), [isDark, pref, setPref]);

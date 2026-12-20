@@ -6,11 +6,12 @@ import { ApiError } from "@/api/client";
 import { askReset, login } from "@/api/queries";
 import { session } from "@/api/session";
 import { LOCALES, useI18n } from "@/i18n";
-import { Button, Card, Field, Notice, Row, Segments, T, useErrorText } from "@/ui/kit";
+import { Icon } from "@/ui/Icon";
+import { Button, Card, Field, Notice, Option, Row, Sheet, T, useErrorText } from "@/ui/kit";
 import { useTheme } from "@/ui/theme";
 
 export default function Login() {
-  const { t, locale, setLocale } = useI18n();
+  const { t } = useI18n();
   const { c } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
   const say = useErrorText();
@@ -43,7 +44,9 @@ export default function Login() {
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: c.page }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, padding: 20, paddingTop: top + 12, paddingBottom: bottom + 20, gap: 18, maxWidth: 480, width: "100%", alignSelf: "center" }}>
-        <Segments items={LOCALES.map(([key, label]) => ({ key, label }))} value={locale} onChange={setLocale} />
+        <Row style={{ justifyContent: "flex-end" }}>
+          <LanguagePicker />
+        </Row>
         {/* The rest stands in the middle of what is left under the language. */}
         <View style={{ flexGrow: 1, justifyContent: "center", gap: 18 }}>
         <View style={{ alignItems: "center", gap: 14, paddingBottom: 6 }}>
@@ -92,5 +95,29 @@ function Link({ text, onPress }: { text: string; onPress: () => void }) {
         {text}
       </T>
     </Pressable>
+  );
+}
+
+/** The language in the corner, as a sign-in page keeps it: one tap opens the three, the page reads on in the one picked. */
+function LanguagePicker() {
+  const { t, locale, setLocale } = useI18n();
+  const { c } = useTheme();
+  const [open, setOpen] = useState(false);
+  const name = LOCALES.find(([k]) => k === locale)?.[1] ?? "";
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${t("Til")}: ${name}`} onPress={() => setOpen(true)} hitSlop={6} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 6, height: 38, paddingLeft: 12, paddingRight: 10, borderRadius: 19, backgroundColor: pressed ? c.raised : c.card })}>
+        <Icon name="globe" size={18} color={c.muted} />
+        <T size="sm" weight={600}>
+          {name}
+        </T>
+        <Icon name="down" size={16} color={c.muted} />
+      </Pressable>
+      <Sheet open={open} title={t("Til")} onClose={() => setOpen(false)}>
+        {LOCALES.map(([k, label]) => (
+          <Option key={k} label={label} on={k === locale} onPress={() => (setLocale(k), setOpen(false))} />
+        ))}
+      </Sheet>
+    </>
   );
 }
