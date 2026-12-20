@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, RefreshControl, View } from "react-native";
-import { useCampaigns, type AdStatus, type Campaign, type Campaigns, type Period } from "@/api/queries";
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { useCampaignAds, useCampaigns, type AdStatus, type Campaign, type CampaignAd, type Campaigns, type Period } from "@/api/queries";
 import { useI18n } from "@/i18n";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatDay, formatMoney, formatNumber } from "@/lib/format";
 import { BusinessHeader } from "@/ui/BusinessHeader";
 import { NetworkLogo } from "@/ui/NetworkLogo";
-import { SwitchAd } from "@/ui/SwitchAd";
-import { Amount, Badge, Chips, Empty, Failed, Notice, Page, Row, Rule, Segments, Skeleton, T, usePage } from "@/ui/kit";
-import { R, useTheme } from "@/ui/theme";
+import { Icon } from "@/ui/Icon";
+import { Chips, Empty, Failed, Notice, Page, Row, Segments, Skeleton, T, usePage } from "@/ui/kit";
+import { useTheme } from "@/ui/theme";
 import { resultWord, statusOf, usePeriods } from "@/ui/words";
 
 export default function Ads() {
@@ -31,7 +31,7 @@ export default function Ads() {
         {...page.list}
         data={d?.state === "ready" ? d.campaigns : []}
         keyExtractor={a => a.id}
-        renderItem={({ item }) => <AdRow a={item} readOnly={!!d?.access.readOnly} />}
+        renderItem={({ item }) => <AdRow a={item} />}
         contentContainerStyle={[page.room, { gap: 12 }]}
         style={{ opacity: q.isPlaceholderData ? 0.5 : 1 }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={pull} progressViewOffset={page.wheel} tintColor={c.muted} colors={[c.cta]} progressBackgroundColor={c.card} />}
@@ -86,66 +86,118 @@ function Notes({ d }: { d: Campaigns }) {
   );
 }
 
-function AdRow({ a, readOnly }: { a: Campaign; readOnly: boolean }) {
+function AdRow({ a }: { a: Campaign }) {
   const { t, locale } = useI18n();
   const { c } = useTheme();
   const router = useRouter();
   const s = statusOf(t, a);
-  const locked = readOnly || !!a.sending || !!a.deleting;
-  const switchable = !locked && (a.status === "paused" ? a.controls.canResume : a.controls.canPause);
+  const dot = { ok: c.ok, warn: c.warn, danger: c.danger, muted: c.faint }[s.tone];
   return (
-    <View style={{ backgroundColor: c.card, borderRadius: R.card, overflow: "hidden" }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${a.name}, ${s.text}`} onPress={() => router.push({ pathname: "/ad/[id]", params: { id: a.id } })} style={({ pressed }) => ({ padding: 16, gap: 12, backgroundColor: pressed ? c.raised : c.card })}>
-        {/* The button's room is kept free on the right; it stands beside the press area, not in it. */}
-        <View style={{ gap: 6, paddingRight: switchable ? 124 : 0, minHeight: 36 }}>
-          <Row gap={8} style={{ alignItems: "flex-start" }}>
-            <View style={{ paddingTop: 1 }}>
-              <NetworkLogo id={a.network.id} size={18} />
-            </View>
-            <T size="sm" weight={600} lines={2} style={{ flex: 1 }}>
-              {a.name}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${a.name}, ${s.text}`} onPress={() => router.push({ pathname: "/ad/[id]", params: { id: a.id } })} style={({ pressed }) => ({ backgroundColor: pressed ? c.raised : c.card, borderRadius: 22, padding: 14, gap: 12 })}>
+      <Row gap={12} style={{ alignItems: "flex-start" }}>
+        <Creatives id={a.id} count={a.adCount ?? 0} dot={dot} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T weight={600} lines={2}>
+            {a.name}
+          </T>
+          <Row gap={6} style={{ flexWrap: "wrap" }}>
+            <T size="sm" weight={600} style={{ color: dot }}>
+              {a.sending ? t("Yuborilmoqda…") : s.text}
+            </T>
+            <T size="sm" tone="muted">
+              ·
+            </T>
+            <NetworkLogo id={a.network.id} size={14} />
+            <T size="sm" tone="muted" lines={1}>
+              {resultWord(t, a.kind)}
             </T>
           </Row>
-          <Row gap={8} style={{ flexWrap: "wrap" }}>
-            <Badge tone={a.sending ? "warn" : s.tone} text={a.sending ? t("Yuborilmoqda…") : s.text} />
-            {a.dailyBudget.minor > 0 ? (
-              <T size="xs" tone="muted" lines={1}>
-                {t("kuniga {sum}", { sum: formatMoney(a.dailyBudget, locale) })}
-              </T>
-            ) : null}
-          </Row>
         </View>
-        <Rule />
-        {a.metrics ? (
-          <Row gap={12}>
-            <Figure label={resultWord(t, a.kind)} value={formatNumber(a.metrics.results, locale)} narrow />
-            <Figure label={t("Bittasining narxi")} value={a.metrics.unitCost ? formatMoney(a.metrics.unitCost, locale) : "—"} />
-            <Figure label={t("Sarflangan")} value={formatMoney(a.metrics.spent, locale)} />
-          </Row>
-        ) : (
-          <T size="sm" tone="muted">
-            {t("Bu davrda sarf yo'q")}
-          </T>
-        )}
-        {a.problem ? (
-          <T size="sm" tone="danger" lines={3}>
-            {a.problem}
-          </T>
-        ) : null}
-      </Pressable>
-      <View style={{ position: "absolute", top: 14, right: 14 }}>
-        <SwitchAd a={a} locked={locked} onCard />
-      </View>
+      </Row>
+      {a.metrics ? (
+        <Row gap={0} style={{ alignItems: "stretch" }}>
+          <Figure label={resultWord(t, a.kind)} value={formatNumber(a.metrics.results, locale)} first />
+          <Figure label={t("Bittasining narxi")} value={a.metrics.unitCost ? formatMoney(a.metrics.unitCost, locale) : "—"} />
+          <Figure label={t("Sarflangan")} value={formatMoney(a.metrics.spent, locale)} />
+        </Row>
+      ) : (
+        <T size="sm" tone="muted">
+          {t("Bu davrda sarf yo'q")}
+        </T>
+      )}
+      <Alert a={a} />
+    </Pressable>
+  );
+}
+
+/** The campaign's pictures and videos, the first on top of the next as a fanned stack. */
+function Creatives({ id, count, dot }: { id: string; count: number; dot: string }) {
+  const { c } = useTheme();
+  const q = useCampaignAds(id);
+  const shown = (q.data ?? []).slice(0, 2);
+  const many = count > 1 || shown.length > 1;
+  const tile = (ad: CampaignAd | undefined, i: number) => (
+    <View key={i} style={{ position: "absolute", left: i ? 8 : 0, top: i ? 0 : 8, width: 44, height: 44, borderRadius: 11, overflow: "hidden", backgroundColor: c.raised, borderWidth: 2, borderColor: c.card, alignItems: "center", justifyContent: "center" }}>
+      {ad?.thumb ? <Image source={{ uri: ad.thumb }} accessibilityIgnoresInvertColors style={{ width: "100%", height: "100%" }} /> : <Icon name={ad?.format === "video" ? "play" : "image"} size={18} color={c.faint} />}
+      {ad?.thumb && ad.format === "video" ? (
+        <View style={{ position: "absolute", width: 20, height: 20, borderRadius: 10, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center" }}>
+          <Icon name="play" size={10} color="#FFFFFF" />
+        </View>
+      ) : null}
+    </View>
+  );
+  return (
+    <View style={{ width: 54, height: 54 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {/* The second one is drawn first: it stands behind. */}
+      {many ? tile(shown[1], 1) : null}
+      {tile(shown[0], 0)}
+      <View style={{ position: "absolute", right: -2, bottom: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: dot, borderWidth: 2.5, borderColor: c.card }} />
     </View>
   );
 }
 
-/** A count is short and a sum is long: the sums take the room. */
-function Figure({ label, value, narrow }: { label: string; value: string; narrow?: boolean }) {
+/** What wants a look, one line at the foot of the card: a problem first, a note last. */
+function Alert({ a }: { a: Campaign }) {
+  const { t, locale } = useI18n();
+  const { c } = useTheme();
+  const say: [tone: "danger" | "warn" | "accent", text: string] | null = a.rejection
+    ? ["danger", [t("Reklama rad etildi"), a.rejection.title].filter(Boolean).join(": ")]
+    : a.problem
+      ? ["danger", a.problem]
+      : a.accountStopped
+        ? ["danger", t("Reklama hisobi to'xtatilgan")]
+        : a.frozenSince
+          ? ["warn", t("Ulanish uzilgan: raqamlar eski")]
+          : a.quietDays
+            ? ["warn", t("{n} kundan beri natija yo'q", { n: a.quietDays })]
+            : a.learning
+              ? ["accent", t("O'rganyapti: {h} / {all} soat. Hozir o'zgartirmagan ma'qul.", { h: a.learning.hours, all: a.learning.total })]
+              : a.endsAt
+                ? ["accent", t("Tugaydi: {at}", { at: formatDay(a.endsAt, locale) })]
+                : null;
+  if (!say) return null;
+  const [tone, text] = say;
+  const bg = { danger: c.dangerBg, warn: c.warnBg, accent: c.tint }[tone];
   return (
-    <View style={{ flex: narrow ? 0.7 : 1 }}>
-      <Amount size="num" text={value} />
-      <T size="xs" tone="muted" lines={1}>
+    <Row gap={10} style={{ backgroundColor: bg, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 }}>
+      <Icon name={tone === "accent" ? "clock" : "alert"} size={18} color={c[tone]} />
+      <T size="sm" weight={600} tone={tone} lines={2} style={{ flex: 1 }}>
+        {text}
+      </T>
+      <Icon name="right" size={16} color={c[tone]} />
+    </Row>
+  );
+}
+
+/** Three figures side by side, parted by hairlines, as the networks' own managers show them. */
+function Figure({ label, value, first }: { label: string; value: string; first?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flex: 1, paddingLeft: first ? 0 : 10, marginLeft: first ? 0 : 10, borderLeftWidth: first ? 0 : StyleSheet.hairlineWidth, borderLeftColor: c.line }}>
+      <T size="lg" weight={700} fit>
+        {value}
+      </T>
+      <T size="xs" tone="muted" lines={2}>
         {label}
       </T>
     </View>

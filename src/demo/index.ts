@@ -20,10 +20,10 @@ const ad = (id: string, name: string, over: Partial<Campaign> = {}): Campaign =>
   metrics: { results: 38, unitCost: usd(1.84), spent: usd(69.92) }, controls: controls(), adCount: 2, createdAt: ago(300), launchedAt: ago(290), ...over,
 });
 const ads: Campaign[] = [
-  ad("1", "Ingliz tili kursi — kuzgi qabul"),
-  ad("2", "IELTS intensiv", { status: "learning", metrics: { results: 6, unitCost: usd(3.1), spent: usd(18.6) }, controls: controls({ learning: true, earlyHours: 41 }) }),
+  ad("1", "Ingliz tili kursi — kuzgi qabul", { endsAt: ahead(24 * 9) }),
+  ad("2", "IELTS intensiv", { status: "learning", learning: { hours: 31, total: 72, readyAt: ahead(41) }, metrics: { results: 6, unitCost: usd(3.1), spent: usd(18.6) }, controls: controls({ learning: true, earlyHours: 41 }) }),
   ad("3", "Bepul sinov darsi, Telegram orqali yozilish va savollarga javob", { goal: "chat", kind: "chat", metrics: { results: 21, unitCost: usd(0.92), spent: usd(19.32) } }),
-  ad("4", "Yozgi lager", { status: "paused", metrics: null, controls: controls({ canPause: false, canResume: true }) }),
+  ad("4", "Yozgi lager", { status: "paused", quietDays: 3, metrics: null, controls: controls({ canPause: false, canResume: true }) }),
   ad("5", "Google qidiruv: ingliz tili", { network: google, kind: "site", goal: "click", metrics: { results: 12, unitCost: usd(2.4), spent: usd(28.8) } }),
 ];
 
@@ -244,6 +244,8 @@ export function answer(method: string, path: string, q: URLSearchParams, b: Reco
     Object.assign(a, { status: on ? "active" : "paused", controls: controls({ canPause: on, canResume: !on }) });
     return ok({ level: "campaign", externalId: a.externalId, pending: false, stalled: false, failure: null, action: null, tries: 0, pollSeconds: 1 } satisfies S<"ControlState">);
   }
+  m = /^\/campaigns\/(\w+)\/ads$/.exec(path);
+  if (m) return ok(campaign(m[1] ?? "")?.ads ?? []);
   m = /^\/campaigns\/(\w+)$/.exec(path);
   if (m) {
     const a = campaign(m[1] ?? "");

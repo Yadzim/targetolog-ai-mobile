@@ -8,7 +8,7 @@ import { join } from "node:path";
 
 const ROOTS = [
   "TokenPair", "UserOut", "BusinessListOut", "CabinetOut", "NumbersOut",
-  "CampaignList", "CampaignDetail", "ControlState",
+  "CampaignList", "CampaignDetail", "ControlState", "CampaignAd",
   "LeadListOut", "LeadDetailOut", "VerdictIn",
   "app__modules__crm__schemas__BoardOut", "CardViewOut",
   "PlansOut", "StatusOut", "DisplayOut", "app__modules__autopay__schemas__CardOut", "BusinessDetailOut",

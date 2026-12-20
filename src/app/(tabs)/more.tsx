@@ -1,23 +1,22 @@
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useBusiness } from "@/api/business";
 import { saveLanguage, useBilling } from "@/api/queries";
 import { session } from "@/api/session";
 import { LOCALES, useI18n } from "@/i18n";
-import { formatPhone } from "@/lib/format";
-import { PlanFace } from "@/parts/PlanFace";
-import { Icon } from "@/ui/Icon";
+import { formatDay, formatPhone } from "@/lib/format";
+import { planState } from "@/parts/plan";
 import { BusinessPicker, Networks } from "@/ui/BusinessHeader";
-import { Button, Card, Group, Head, Line, Option, Page, Person, Row, Rule, Sheet, Skeleton, T, Tile, Title, usePage } from "@/ui/kit";
-import { R, useTheme, type ThemePref } from "@/ui/theme";
+import { Button, Card, Group, Line, Option, Page, Person, Row, Sheet, T, Tile, Title, usePage } from "@/ui/kit";
+import { useTheme, type ThemePref } from "@/ui/theme";
 
 type Open = "business" | "language" | "theme" | "logout" | "delete" | null;
 
 export default function More() {
   const { t, locale, setLocale } = useI18n();
-  const { c, pref, setPref } = useTheme();
+  const { pref, setPref } = useTheme();
   const page = usePage();
   const { profile, business, all } = useBusiness();
   const router = useRouter();
@@ -25,14 +24,23 @@ export default function More() {
   const billing = useBilling(!profile.member);
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
+  const planLine = (b: NonNullable<typeof billing.data>) => {
+    const p = planState(b);
+    return p.name ? t("{plan} tarifi", { plan: p.name }) : t("Tarif yo'q");
+  };
+  const planNote = (b: NonNullable<typeof billing.data>) => {
+    const p = planState(b);
+    if (p.state === "active" || p.state === "ending") return t("{n} kun qoldi · {at} gacha", { n: p.daysLeft, at: formatDay(p.until, locale) });
+    return p.state === "frozen" ? t("Muzlatilgan") : p.state === "none" ? t("Ochilmagan") : t("Tugagan");
+  };
   const themes: [ThemePref, string][] = [["system", t("Telefondagidek")], ["light", t("Yorug'")], ["dark", t("Qorong'i")]];
   return (
     <Page>
-      <ScrollView {...page.list} contentContainerStyle={[page.room, { gap: 16 }]}>
+      <ScrollView {...page.list} contentContainerStyle={[page.room, { gap: 12 }]}>
         <Title title={t("Profil")} />
-        <Card>
-          <Row gap={16}>
-            <Person name={profile.name} size={60} />
+        <Card style={{ padding: 14 }}>
+          <Row gap={14}>
+            <Person name={profile.name} size={52} />
             <View style={{ flex: 1, gap: 2 }}>
               <T size="lg" weight={700} lines={1}>
                 {profile.name || t("Menejer")}
@@ -52,7 +60,6 @@ export default function More() {
         </Card>
         {business ? (
           <>
-            <Head title={t("Biznes")} />
             <Group>
               <Line first last={all.length < 2} left={<Tile icon="building" fill="blue" />} inset={64} title={business.name} sub={[business.category_label, business.city].filter(Boolean).join(" · ") || undefined} opens onPress={() => router.push("/business")}>
                 <Networks ids={business.networks.map(n => n.provider)} />
@@ -61,28 +68,11 @@ export default function More() {
             </Group>
           </>
         ) : null}
-        {profile.member ? null : billing.data ? (
-          <>
-            <Head title={t("Tarif va to'lov")} />
-            <Pressable accessibilityRole="button" accessibilityLabel={t("Tarif va to'lov")} onPress={() => router.push("/billing")} style={({ pressed }) => ({ backgroundColor: pressed ? c.raised : c.card, borderRadius: R.card, padding: 18, gap: 14 })}>
-              <PlanFace b={billing.data} />
-              <Rule />
-              <Row style={{ justifyContent: "space-between" }}>
-                <T weight={600} tone="accent">
-                  {t("Tariflar va to'lovlar tarixi")}
-                </T>
-                <Icon name="right" size={16} color={c.accent} />
-              </Row>
-            </Pressable>
-          </>
-        ) : billing.error ? (
+        {profile.member ? null : (
           <Group>
-            <Line first last left={<Tile icon="card" fill="green" />} title={t("Tarif va to'lov")} opens onPress={() => router.push("/billing")} />
+            <Line first last left={<Tile icon="card" fill="green" />} inset={64} title={billing.data ? planLine(billing.data) : t("Tarif va to'lov")} sub={billing.data ? planNote(billing.data) : undefined} opens onPress={() => router.push("/billing")} />
           </Group>
-        ) : (
-          <Skeleton rows={1} height={150} />
         )}
-        <Head title={t("Sozlamalar")} />
         <Group>
           <Line first inset={64} left={<Tile icon="globe" fill="green" />} title={t("Til")} right={LOCALES.find(([k]) => k === locale)?.[1]} opens onPress={() => setOpen("language")} />
           <Line last left={<Tile icon="sun" fill="orange" />} title={t("Ko'rinish")} right={themes.find(([k]) => k === pref)?.[1]} opens onPress={() => setOpen("theme")} />

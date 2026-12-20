@@ -1,10 +1,10 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Image, RefreshControl, ScrollView, View } from "react-native";
+import { Image, Linking, RefreshControl, ScrollView, View } from "react-native";
 import { useCampaign, type CampaignDetail } from "@/api/queries";
 import { useI18n } from "@/i18n";
 import { formatDay, formatMoment, formatMoney, formatNumber } from "@/lib/format";
-import { Badge, Card, Chips, Fact, Failed, Group, Head, Line, Notice, Row, Skeleton, T, usePage } from "@/ui/kit";
+import { Badge, Button, Card, Chips, Fact, Failed, Group, Head, Line, Notice, Row, Skeleton, T, usePage } from "@/ui/kit";
 import { NetworkLogo } from "@/ui/NetworkLogo";
 import { SwitchAd } from "@/ui/SwitchAd";
 import { R, useTheme } from "@/ui/theme";
@@ -51,7 +51,15 @@ function Body({ a }: { a: CampaignDetail }) {
       {a.problem ? <Notice tone="danger" text={[a.problem.text, a.problem.fix].filter(Boolean).join(" ")} /> : a.rejection ? <Notice tone="danger" text={[a.rejection.title, a.rejection.cause].filter(Boolean).join(". ")} /> : null}
       {a.stoppedAccount ? <Notice tone="danger" text={[t("{name}: reklama hisobi to'xtatilgan.", { name: a.stoppedAccount.name }), a.stoppedAccount.cause].filter(Boolean).join(" ")} /> : null}
       {a.learning ? <Notice tone="accent" text={t("{net} reklamani o'rganyapti: {h} / {all} soat. Shu paytda o'zgartirmagan ma'qul.", { net: a.network.name, h: a.learning.hours, all: a.learning.total })} /> : null}
-      <SwitchAd a={a} locked={a.access.readOnly} />
+      <Row gap={10}>
+        <View style={{ flex: 1 }}>
+          <SwitchAd a={a} locked={a.access.readOnly} />
+        </View>
+        <View style={{ flex: 1 }}>
+          {/* Budget, audience and words are changed on the website, where the whole form is. */}
+          <Button title={t("Tahrirlash")} icon="pencil" label={t("Saytda tahrirlash")} onPress={() => void Linking.openURL(`https://targetolog.ai/app/campaigns/${encodeURIComponent(a.id)}/edit/`).catch(() => undefined)} style={{ backgroundColor: c.card }} />
+        </View>
+      </Row>
       {a.stats ? (
         <Card>
           <Row gap={12} style={{ flexWrap: "wrap" }}>

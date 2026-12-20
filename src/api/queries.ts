@@ -86,6 +86,13 @@ export function useCampaigns(period: Period, status: AdStatus) {
     refetchInterval: q => (q.state.data?.state === "reading" ? 4000 : false),
   });
 }
+export type CampaignAd = S<"CampaignAd">;
+/** One campaign's adverts, for the pictures on its card. The list itself carries none, so each card asks once and keeps
+    the answer: the pictures do not change while the list is read again. */
+export function useCampaignAds(id: string) {
+  const b = useScopeKey();
+  return useQuery({ queryKey: ["campaigns", b, "ads", id], queryFn: () => api<CampaignAd[]>(`/campaigns/${encodeURIComponent(id)}/ads`), staleTime: 15 * 60_000, retry: false });
+}
 export function useCampaign(id: string) {
   const b = useScopeKey();
   return useQuery({ queryKey: ["campaigns", b, "one", id], queryFn: () => api<CampaignDetail>(`/campaigns/${encodeURIComponent(id)}`) });
