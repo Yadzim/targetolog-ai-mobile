@@ -22,11 +22,11 @@ Ilova WebView emas, alohida native ilova (Expo / React Native). Frontend repodag
 
 | Bosqich | Nima | Backend'dan kerak |
 |---|---|---|
-| 4. Ijtimoiy kirish | Google va Telegram orqali kirish: tizim brauzeri → ilovaga qaytish | `auth/social/start` ilovaga qaytish manzilini va tekshiruv kodini (PKCE) qabul qilsin |
+| 4. Ijtimoiy kirish ([AUTH-PLAN.md](AUTH-PLAN.md)) | Google, Telegram va (iOS uchun shart) Apple orqali kirish: tizim brauzeri → ilovaga qaytish | ilovaga qaytish manzili va PKCE, `POST /auth/apple`, Apple tokenini bekor qilish |
 | 5. Push | Yangi lid, rad etilgan reklama, yordam javobi; qulflangan ekranda shaxsiy ma'lumot yo'q | qurilma qo'shish/o'chirish, FCM/APNs yuborish, kanal bo'yicha sozlama |
 | 6. Chiqish va sessiya | Chiqishda refresh token serverda bekor qilinadi | logout endpoint |
 | 7. Android chiqarish | Yopiq sinov (12 tester, 14 kun), 5% → 25% → 100% | minimal ilova versiyasi («Yangilang» ekrani) |
-| 8. iOS chiqarish | TestFlight; Google bilan kirish bo'lsa — Sign in with Apple ham (4.8) | Apple bilan kirish, o'chirishda Apple tokenini bekor qilish |
+| 8. iOS chiqarish | TestFlight, App Review uchun sinov akkaunti | — (Apple bilan kirish 4-bosqichda) |
 
 Ilova chiqqach backend ilova o'qiydigan maydonni birdan olib tashlamasligi kerak: eski versiyalar telefonda oylab qoladi.
 
