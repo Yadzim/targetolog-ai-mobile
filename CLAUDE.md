@@ -58,6 +58,9 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
 
 ## Ma'lumot va xatolar
 
+- Ilova hech narsa sotmaydi va sotuvga yo'naltirmaydi: narx, tarif ro'yxati, to'lov havolasi yo'q (`docs/DESIGN.md` § 8).
+  Bosqichlar va do'kon talablari — [docs/PLAN.md](docs/PLAN.md).
+
 - Live rejimda namuna ma'lumot hech qachon ko'rsatilmaydi.
 - `ApiError` — bitta xato turi; ekran uni `useErrorText` bilan so'zga aylantiradi.
 - Pulga ta'sir qiladigan amal tarmoq tasdiqlagandan keyingina «bajarildi» deydi (`press` → `pollUntil`).

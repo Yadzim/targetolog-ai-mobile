@@ -7,6 +7,7 @@ import { saveLanguage, useBilling } from "@/api/queries";
 import { session } from "@/api/session";
 import { LOCALES, useI18n } from "@/i18n";
 import { formatDay, formatPhone } from "@/lib/format";
+import { DeleteAccount } from "@/parts/DeleteAccount";
 import { planState } from "@/parts/plan";
 import { BusinessPicker, Networks } from "@/ui/BusinessHeader";
 import { Button, Card, Group, Line, Option, Page, Person, Row, Sheet, T, Tile, Title, usePage } from "@/ui/kit";
@@ -70,7 +71,7 @@ export default function More() {
         ) : null}
         {profile.member ? null : (
           <Group>
-            <Line first last left={<Tile icon="card" fill="green" />} inset={64} title={billing.data ? planLine(billing.data) : t("Tarif va to'lov")} sub={billing.data ? planNote(billing.data) : undefined} opens onPress={() => router.push("/billing")} />
+            <Line first last left={<Tile icon="card" fill="green" />} inset={64} title={billing.data ? planLine(billing.data) : t("Tarif")} sub={billing.data ? planNote(billing.data) : undefined} opens onPress={() => router.push("/billing")} />
           </Group>
         )}
         <Group>
@@ -111,10 +112,7 @@ export default function More() {
           <Option key={k} label={label} on={k === pref} onPress={() => (setPref(k), close())} />
         ))}
       </Sheet>
-      <Sheet open={open === "delete"} title={t("Hisob va ma'lumotlarni o'chirish")} onClose={close}>
-        <T tone="muted">{t("So'rov targetolog.ai saytida qoldiriladi: sahifa brauzerda ochiladi.")}</T>
-        <Button look="danger" title={t("Sahifani ochish")} onPress={() => (close(), void Linking.openURL("https://targetolog.ai/data-deletion/").catch(() => undefined))} />
-      </Sheet>
+      <DeleteAccount open={open === "delete"} email={profile.email} onClose={close} />
       <Sheet open={open === "logout"} title={t("Hisobdan chiqasizmi?")} onClose={close}>
         <T tone="muted">{t("Qayta kirish uchun email va parol kerak bo'ladi.")}</T>
         <Button look="danger" title={t("Chiqish")} onPress={() => (close(), void session.clear())} />

@@ -100,7 +100,7 @@ function Screens() {
         <Stack.Screen name="lead/[id]" options={{ title: t("Lid") }} />
         <Stack.Screen name="card/[id]" options={{ title: t("Lid") }} />
         <Stack.Screen name="business" options={{ title: t("Biznes") }} />
-        <Stack.Screen name="billing" options={{ title: t("Tarif va to'lov") }} />
+        <Stack.Screen name="billing" options={{ title: t("Tarif") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="login" options={{ headerShown: false }} />

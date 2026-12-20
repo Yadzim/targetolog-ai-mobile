@@ -53,4 +53,4 @@ Simulyatorda telefon ilovasi yo'q: «Qo'ng'iroq qilish» u yerda hech narsa ochm
 ## Birinchi versiyada yo'q
 
 - Reklama yaratish va ro'yxatdan o'tish — saytda.
-- Google / Telegram / Apple bilan kirish, yangi lid haqida push, ilova ichida hisobni o'chirish — backendda endpoint kerak.
+- Google / Telegram / Apple bilan kirish, yangi lid haqida push — backendda endpoint kerak. Bosqichlar: [docs/PLAN.md](docs/PLAN.md).

@@ -115,7 +115,10 @@ turadi (`keepPreviousData`), ekran bo'shab qolmaydi. Demo (`src/demo`) har holat
 - Pul yoki reklamaga ta'sir qiladigan amal (to'xtatish, yoqish) avval `Sheet` da so'raladi. «Bajarildi» tarmoq
   javob bergandan keyin aytiladi.
 - Natija `toast` bilan yoki joyida ko'rinadi. Forma xatosi maydon ostida.
-- Saytda qilinadigan narsa (reklama yaratish, tahrirlash, to'lov) ilovada tugma bilan saytni ochadi.
+- Saytda qilinadigan narsa (reklama yaratish, tahrirlash) ilovada tugma bilan saytni ochadi.
+- **To'lov bundan mustasno.** Ilovada narx, tarif ro'yxati, chegirma, to'lov kartasi va to'lovga olib boradigan
+  havola yoki tugma bo'lmaydi (App Store 3.1.1, Google Play to'lov siyosati). Tarif holati ko'rinadi; Android'da
+  «saytda uzaytiriladi» degan havolasiz jumla bo'lishi mumkin, iOS'da u ham yo'q.
 
 ## 9. Harakat
 

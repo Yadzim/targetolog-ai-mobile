@@ -266,26 +266,26 @@ export type Plan = S<"app__modules__billing__schemas__PlanOut">;
 export interface Billing {
   plans: S<"PlansOut">;
   status: S<"StatusOut">;
-  display: S<"DisplayOut"> | null;
-  card: S<"app__modules__autopay__schemas__CardOut"> | null;
 }
-/** The plan is the account's, not one business's. */
+/** The plan is the account's, not one business's. Only its state is read: the app neither prices nor sells it. */
 export function useBilling(enabled = true) {
   return useQuery({
     queryKey: ["billing"],
     queryFn: async (): Promise<Billing> => {
-      const [plans, status, display, card] = await Promise.all([
-        api<S<"PlansOut">>("/billing"),
-        api<S<"StatusOut">>("/billing/status"),
-        // Both only add to the page: without them the prices stay in so'm and the card is not shown.
-        api<S<"DisplayOut">>("/billing/display").catch(() => null),
-        api<S<"app__modules__autopay__schemas__CardOut">>("/billing/card").catch(() => null),
-      ]);
-      return { plans, status, display, card };
+      const [plans, status] = await Promise.all([api<S<"PlansOut">>("/billing"), api<S<"StatusOut">>("/billing/status")]);
+      return { plans, status };
     },
     enabled,
   });
 }
+
+/** Asks for the account and everything in it to be deleted. The request is the website's own form's; the deletion
+    itself is done by the team within the days `GET` names. */
+export const askDeletion = (email: string, reason: string) =>
+  api<S<"DeletionCreatedOut">>("/public/data-deletion", { method: "POST", json: { email, reason }, anonymous: true });
+export const useDeletionDays = (enabled: boolean) =>
+  useQuery({ queryKey: ["deletion-days"], queryFn: () => api<S<"DeletionPageOut">>("/public/data-deletion", { anonymous: true }), enabled, staleTime: Infinity });
+
 export type BusinessDetail = S<"BusinessDetailOut">;
 export function useBusinessDetail(id: string) {
   return useQuery({ queryKey: ["business", id], queryFn: () => api<BusinessDetail>(`/v3/businesses/${encodeURIComponent(id)}`), enabled: !!id });

@@ -230,8 +230,7 @@ export function answer(method: string, path: string, q: URLSearchParams, b: Reco
     } satisfies S<"BusinessDetailOut">);
   if (path === "/billing") return ok(billing);
   if (path === "/billing/status") return ok(status);
-  if (path === "/billing/display") return ok({ country: "UZ", currency: "UZS", uzs_per_usd: null, rate_date: "" });
-  if (path === "/billing/card") return ok({ available: true, card: { pan: "860000******0000", ps: "uzcard", holder: "", bound_at: ago(400) }, autopay: true, pending: false, next_charge_at: ahead(12 * 24) });
+  if (path === "/public/data-deletion") return ok(method === "POST" ? { confirmation_code: "DEMO-7K2Q", url: "https://targetolog.ai/data-deletion/status/DEMO-7K2Q/" } : { deletion_sla_days: 30 });
   if (path === "/crm/stats") return ok(stats(q));
   if (path === "/connections/cabinet") return ok({ pair: null, pairs: [] });
   if (path.startsWith("/metrics/numbers")) return ok(numbers(q));

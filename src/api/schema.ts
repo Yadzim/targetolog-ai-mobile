@@ -3619,66 +3619,6 @@ export interface components {
              */
             reason: string;
         };
-        /** CardOut */
-        app__modules__autopay__schemas__CardOut: {
-            /**
-             * Available
-             * @description Autopay is switched on for this deployment.
-             */
-            available: boolean;
-            card?: components["schemas"]["ShownCard"] | null;
-            /**
-             * Autopay
-             * @default false
-             */
-            autopay?: boolean;
-            /**
-             * Pending
-             * @description This binding page has not returned a card yet.
-             * @default false
-             */
-            pending?: boolean;
-            /**
-             * Next Charge At
-             * @description When the plan will be renewed from the card.
-             */
-            next_charge_at?: string | null;
-            /** @description The plan the card pays for at `next_charge_at`: the running plan, or Standart when it is Start. Null when nothing is renewed. */
-            renews_as?: components["schemas"]["RenewsAs"] | null;
-            last_charge?: components["schemas"]["LastCharge"] | null;
-        };
-        /** ShownCard */
-        ShownCard: {
-            /**
-             * Pan
-             * @description Masked: 986027******1519.
-             */
-            pan: string;
-            /**
-             * Ps
-             * @description uzcard, humo, visa, mastercard or unionpay.
-             */
-            ps: string;
-            /** Holder */
-            holder: string;
-            /** Bound At */
-            bound_at: string | null;
-        };
-        /** LastCharge */
-        LastCharge: {
-            /** At */
-            at: string | null;
-            /**
-             * Outcome
-             * @description charged, pending, declined or needs_code.
-             */
-            outcome: string;
-            /**
-             * Error
-             * @description Why it failed, ready to show. Empty otherwise.
-             */
-            error: string;
-        };
         /** BusinessDetailOut */
         BusinessDetailOut: {
             /**
@@ -3780,6 +3720,34 @@ export interface components {
              * @default
              */
             country_code?: string;
+        };
+        /** DeletionCreatedOut */
+        DeletionCreatedOut: {
+            /** Confirmation Code */
+            confirmation_code: string;
+            /**
+             * Url
+             * @description The status page for this request.
+             */
+            url: string;
+        };
+        /** DeletionPageOut */
+        DeletionPageOut: {
+            /** Deletion Sla Days */
+            deletion_sla_days: number;
+        };
+        /** DeletionIn */
+        DeletionIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
         };
     };
     responses: never;

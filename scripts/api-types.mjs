@@ -11,7 +11,7 @@ const ROOTS = [
   "CampaignList", "CampaignDetail", "ControlState", "CampaignAd",
   "LeadListOut", "LeadDetailOut", "VerdictIn",
   "app__modules__crm__schemas__BoardOut", "CardViewOut",
-  "PlansOut", "StatusOut", "DisplayOut", "app__modules__autopay__schemas__CardOut", "BusinessDetailOut",
+  "PlansOut", "StatusOut", "BusinessDetailOut", "DeletionCreatedOut", "DeletionPageOut", "DeletionIn",
 ];
 
 const file = process.argv[2];
