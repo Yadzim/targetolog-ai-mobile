@@ -24,7 +24,8 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-Demo APK uchun buyruq oldiga `EXPO_PUBLIC_DEMO=1` qo'yiladi. Hozircha release APK debug kalit bilan imzolanadi:
+Demo APK uchun buyruq oldiga `EXPO_PUBLIC_DEMO=1` qo'yiladi. APK ~13 MB: hajm sozlamalari `app.json` da
+(`expo-build-properties`), ishlatilmaydigan native kutubxonalar `package.json` → `expo.autolinking.exclude` da. Hozircha release APK debug kalit bilan imzolanadi:
 sinash uchun yetadi, Google Play uchun alohida kalit kerak.
 
 ## iOS simulyator

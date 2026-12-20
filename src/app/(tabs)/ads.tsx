@@ -197,7 +197,8 @@ function Figure({ label, value, first }: { label: string; value: string; first?:
       <T size="lg" weight={700} fit>
         {value}
       </T>
-      <T size="xs" tone="muted" lines={2}>
+      {/* One line in every language and font size: a long word shrinks a little rather than push the card taller. */}
+      <T size="xs" tone="muted" fit>
         {label}
       </T>
     </View>

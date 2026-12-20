@@ -50,6 +50,10 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
   yo'q. Surish va varaqlash — tizimning `ScrollView` (`pagingEnabled`), qo'shimcha kutubxona emas.
 - **Kutubxona.** Yangi paket faqat mavjud vosita yetmasa qo'shiladi va README da sababi yoziladi. Blur, Lottie,
   og'ir grafik kutubxonalari ishlatilmaydi.
+- **Ilova hajmi.** Android APK hozir ~13 MB (faqat arm64). Release'da R8 va resurs qisqartirish yoqilgan,
+  `.so` fayllar siqilgan (`app.json` → `expo-build-properties`). JS ishlatmaydigan native kutubxona `package.json` →
+  `expo.autolinking.exclude` ga yoziladi (hozir reanimated, worklets, gesture-handler — expo-router olib keladi,
+  ilova ishlatmaydi). Yangi paketdan keyin APK hajmi solishtiriladi.
 - **Ishga tushish.** Shrift yuklanmaydi; birinchi ekrangacha faqat sessiya, til va mavzu o'qiladi.
 
 ## Ma'lumot va xatolar
