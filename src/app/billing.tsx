@@ -14,7 +14,7 @@ const SITE = "https://targetolog.ai/app/billing/";
 /** The plan, the card it renews from, the prices and the receipts. Paying itself is done on the website. */
 export default function BillingScreen() {
   const { c } = useTheme();
-  const page = usePage(true);
+  const page = usePage("inner");
   const q = useBilling();
   const [pulled, setPulled] = useState(false);
   const pull = () => {

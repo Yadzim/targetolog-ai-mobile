@@ -13,7 +13,7 @@ import { useTheme } from "@/ui/theme";
 export default function CardScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
-  const page = usePage(true);
+  const page = usePage("inner");
   const q = useCard(id);
   const [pulled, setPulled] = useState(false);
   const pull = () => {

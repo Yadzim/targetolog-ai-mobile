@@ -527,14 +527,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const BAR = 64;
 const ios = Platform.OS === "ios";
 
-/** What a tab's list needs to run under the status bar and the tab bar, and still stop clear of both. */
-export function usePage(/** A page opened over the tabs: it has the phone's own header above and no bar below. */ inner?: boolean) {
+/** Where a list stands: a tab of its own (its title scrolls with it), a page opened over the tabs (the phone's header
+    above it, no bar below), or a pane of a tab whose header stays put above it. */
+export type Place = "tab" | "inner" | "pane";
+
+/** What a list needs to run under the status bar and the tab bar, and still stop clear of both. */
+export function usePage(place: Place = "tab") {
   const { top, bottom } = useSafeAreaInsets();
+  // In a pane iOS has already counted its tab bar into the safe area; the Android bar is this app's own.
+  const end = place === "inner" ? bottom + 24 : place === "pane" ? (ios ? bottom + 16 : bottom + BAR + 36) : ios ? 24 : bottom + BAR + 36;
   return {
-    list: { contentInsetAdjustmentBehavior: "automatic" as const, keyboardShouldPersistTaps: "handled" as const, keyboardDismissMode: "on-drag" as const },
-    room: { paddingHorizontal: 16, paddingTop: inner ? 8 : ios ? 12 : top + 20, paddingBottom: ios ? 24 : inner ? bottom + 24 : bottom + BAR + 36 },
+    list: { contentInsetAdjustmentBehavior: place === "pane" ? ("never" as const) : ("automatic" as const), keyboardShouldPersistTaps: "handled" as const, keyboardDismissMode: "on-drag" as const },
+    room: { paddingHorizontal: 16, paddingTop: place === "inner" ? 8 : place === "pane" ? 2 : ios ? 12 : top + 20, paddingBottom: ios && place === "tab" ? 24 : end },
     /** Where the pull-to-refresh wheel comes out on Android. */
-    wheel: ios || inner ? undefined : top + 8,
+    wheel: ios || place !== "tab" ? undefined : top + 8,
   };
 }
 

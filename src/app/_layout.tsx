@@ -87,6 +87,11 @@ function Screens() {
         headerShadowVisible: false,
         headerBackButtonDisplayMode: "minimal",
         contentStyle: { backgroundColor: c.page },
+        // A swipe to the right anywhere on a page goes back, as in Telegram, not only from the screen's edge. Android has
+        // no such swipe in its native stack: its own back gesture from either edge does it, and the page slides as on iOS.
+        gestureEnabled: true,
+        fullScreenGestureEnabled: true,
+        animation: Platform.OS === "android" ? "slide_from_right" : "default",
       }}
     >
       <Stack.Protected guard={signedIn}>

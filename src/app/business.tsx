@@ -9,7 +9,7 @@ import { networkOf } from "@/ui/words";
 
 /** What the business on screen has told about itself, and where it advertises. It is edited on the website. */
 export default function BusinessScreen() {
-  const page = usePage(true);
+  const page = usePage("inner");
   const { business } = useBusiness();
   const q = useBusinessDetail(business?.id ?? "");
   return (

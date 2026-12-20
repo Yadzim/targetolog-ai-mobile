@@ -1,14 +1,13 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { FlatList, Platform, RefreshControl, ScrollView, View, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useRef, useState, type ReactNode } from "react";
+import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions, type GestureResponderEvent } from "react-native";
 import { useBusiness } from "@/api/business";
 import { readColumn, type Board, type Column, type CrmCard, type Flag, type useBoard } from "@/api/queries";
 import { useI18n } from "@/i18n";
 import { dueOf, formatMoment, formatPhone, minorMoney } from "@/lib/format";
 import { CallButton } from "@/ui/CallButton";
-import { ASIDE, BAR, Badge, Button, Card, Chips, Empty, Failed, Person, Row, Skeleton, T } from "@/ui/kit";
+import { ASIDE, Badge, Button, Card, Chips, Empty, Failed, Person, Row, Skeleton, T, usePage } from "@/ui/kit";
 import { R, useTheme } from "@/ui/theme";
 import { shortMoney } from "@/ui/words";
 
@@ -16,9 +15,21 @@ const runs = (b: Board) => !b.setup_needed && !b.no_pair && b.running !== false 
 const GAP = 12;
 
 /** The CRM as the board it is: its columns stand side by side, the next one always peeks in, and each scrolls alone. */
-export function BoardView({ top, board, q, flag, setFlag }: { top: ReactNode; board: ReturnType<typeof useBoard>; q: string; flag: Flag; setFlag: (f: Flag) => void }) {
+export function BoardView({ top, board, q, flag, setFlag, step }: { top: ReactNode; board: ReturnType<typeof useBoard>; q: string; flag: Flag; setFlag: (f: Flag) => void; /** Goes to the pane beside the board. */ step?: (by: -1 | 1) => void }) {
   const { t } = useI18n();
-  const insets = useSafeAreaInsets();
+  const page = usePage("pane");
+  // The board scrolls sideways itself, so the panes never see a swipe on it. One that starts at its first or last column
+  // and keeps going is the reader leaving the board: it goes to the pane on that side.
+  const edge = useRef({ x: 0, from: 0, max: 0 });
+  const begin = (e: GestureResponderEvent) => {
+    edge.current.x = e.nativeEvent.pageX;
+  };
+  const end = (e: GestureResponderEvent) => {
+    const { x, from, max } = edge.current;
+    const moved = e.nativeEvent.pageX - x;
+    if (moved < -60 && from >= max - 2) step?.(1);
+    else if (moved > 60 && from <= 2) step?.(-1);
+  };
   const { width } = useWindowDimensions();
   const d = board.data;
   const ready = !!d && runs(d);
@@ -33,13 +44,12 @@ export function BoardView({ top, board, q, flag, setFlag }: { top: ReactNode; bo
   // A filter that would find nothing is not offered, so what needs a hand is seen at once.
   const flags = every.filter(x => !x.key || x.key === flag || (x.count ?? 0) > 0);
   return (
-    <View style={{ flex: 1, paddingTop: insets.top + (Platform.OS === "ios" ? 12 : 20), gap: 14 }}>
+    <View style={{ flex: 1, gap: 14 }}>
       <View style={{ paddingHorizontal: 16, gap: 14 }}>
         {top}
         {ready && flags.length > 1 ? <Chips items={flags} value={flag} onChange={setFlag} /> : null}
       </View>
       {ready ? (
-        // iOS counts its own tab bar into the safe area; Android's is this app's, and is added by hand.
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -48,7 +58,15 @@ export function BoardView({ top, board, q, flag, setFlag }: { top: ReactNode; bo
           decelerationRate="fast"
           snapToInterval={wide + GAP}
           style={{ flex: 1, opacity: board.isPlaceholderData ? 0.5 : 1 }}
-          contentContainerStyle={{ gap: GAP, paddingHorizontal: 16, paddingBottom: insets.bottom + (Platform.OS === "ios" ? 10 : BAR + 22) }}
+          contentContainerStyle={{ gap: GAP, paddingHorizontal: 16, paddingBottom: page.room.paddingBottom }}
+          nestedScrollEnabled
+          onScrollBeginDrag={e => {
+            const n = e.nativeEvent;
+            edge.current.from = n.contentOffset.x;
+            edge.current.max = Math.max(0, n.contentSize.width - n.layoutMeasurement.width);
+          }}
+          onTouchStart={begin}
+          onTouchEnd={end}
         >
           {d.columns?.map(col => (
             // A new search is a new column: what was opened under the old one does not belong here.

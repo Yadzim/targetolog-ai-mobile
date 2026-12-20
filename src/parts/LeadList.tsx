@@ -9,11 +9,11 @@ import { Badge, Button, Empty, Failed, Line, Person, Row, Skeleton, usePage } fr
 import { useTheme } from "@/ui/theme";
 
 /** Every lead the adverts brought, newest first. */
-export function LeadList({ top, q }: { top: ReactNode; q: string }) {
+export function LeadList({ top, q, live }: { top: ReactNode; q: string; live: boolean }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const page = usePage();
-  const x = useLeads(q, true);
+  const page = usePage("pane");
+  const x = useLeads(q, true, live);
   const [pulled, setPulled] = useState(false);
   const rows = x.data?.pages.flatMap(p => p.rows) ?? [];
   const seen = new Set<string>();

@@ -3,6 +3,8 @@
 Reklama va lidlarni telefondan kuzatish uchun alohida ilova (Expo / React Native, WebView yo'q).
 Backend bilan to'g'ridan-to'g'ri gaplashadi: `https://api.targetolog.ai`.
 
+Kod yozish qoidalari — [CLAUDE.md](CLAUDE.md), dizayn — [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Ishga tushirish
 
 ```bash
@@ -40,9 +42,10 @@ Simulyatorda telefon ilovasi yo'q: «Qo'ng'iroq qilish» u yerda hech narsa ochm
 
 | Joy | Nima |
 |---|---|
-| `src/app` | ekranlar (expo-router): kirish, Asosiy, Reklama, Lidlar, Sozlash, kampaniya, lid, CRM kartasi |
+| `src/app` | ekranlar (expo-router): kirish, Asosiy, Reklama, Sotuv, Profil, kampaniya, lid, CRM kartasi, biznes, tarif |
+| `src/parts` | Sotuv bo'limlari (Statistika, CRM doskasi, Lidlar) va tarif bo'laklari |
 | `src/api` | so'rovlar, sessiya (refresh token — SecureStore), biznes tanlash, API tiplari |
-| `src/ui` | mavzu ranglari va umumiy komponentlar |
+| `src/ui` | mavzu ranglari va umumiy komponentlar — qoidalari [docs/DESIGN.md](docs/DESIGN.md) da |
 | `src/i18n` | o'zbekcha matn — kalit; `ru.ts` va `en.ts` da tarjima yetishmasa, tip tekshiruvi o'tmaydi |
 | `src/demo` | namuna biznes; oddiy build'ga kirmaydi |
 

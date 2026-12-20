@@ -120,7 +120,7 @@ export function useCampaignSwitch() {
 
 /* ---------------- leads ---------------- */
 
-export function useLeads(q: string, enabled: boolean) {
+export function useLeads(q: string, enabled: boolean, /** Read again on its own only while in view. */ live = true) {
   const b = useScopeKey();
   return useInfiniteQuery({
     queryKey: ["leads", b, "list", q],
@@ -130,7 +130,7 @@ export function useLeads(q: string, enabled: boolean) {
     placeholderData: keepPreviousData,
     enabled,
     // Live while the reader is at the top; a long list re-read whole every time would waste their traffic.
-    refetchInterval: x => ((x.state.data?.pages.length ?? 1) === 1 ? 30_000 : false),
+    refetchInterval: x => (live && (x.state.data?.pages.length ?? 1) === 1 ? 30_000 : false),
   });
 }
 export function useLead(id: string) {
@@ -162,7 +162,7 @@ const zone = () => {
 };
 
 const FULL_READ_MS = 120_000;
-export function useBoard(q: string, f: Flag, enabled = true) {
+export function useBoard(q: string, f: Flag, enabled = true, /** Read again on its own only while in view. */ live = true) {
   const b = useScopeKey();
   const qc = useQueryClient();
   const key = ["crm", b, "board", q, f];
@@ -184,7 +184,7 @@ export function useBoard(q: string, f: Flag, enabled = true) {
     structuralSharing: false,
     placeholderData: keepPreviousData,
     enabled,
-    refetchInterval: 25_000,
+    refetchInterval: live ? 25_000 : false,
   });
 }
 const reads = new WeakMap<object, number>();

@@ -13,7 +13,7 @@ import { resultWord, statusOf } from "@/ui/words";
 export default function Ad() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
-  const page = usePage(true);
+  const page = usePage("inner");
   const q = useCampaign(id);
   const [pulled, setPulled] = useState(false);
   const pull = () => {

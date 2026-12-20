@@ -10,7 +10,7 @@ import { Action, Badge, Button, Card, Contact, Fact, Failed, Head, Row, Skeleton
 /** A lead as the advert brought it. One that stands on the CRM board is worked there; here it is read, marked, called. */
 export default function LeadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const page = usePage(true);
+  const page = usePage("inner");
   const q = useLead(id);
   return <ScrollView {...page.list} contentContainerStyle={[page.room, { gap: 14 }]}>{q.data ? <Body l={q.data} /> : q.error ? <Failed error={q.error} retry={() => void q.refetch()} /> : <Skeleton rows={3} height={140} />}</ScrollView>;
 }

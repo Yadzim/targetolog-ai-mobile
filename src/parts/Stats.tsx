@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import type { Period, Stats, useStats } from "@/api/queries";
 import { useI18n } from "@/i18n";
@@ -12,10 +12,10 @@ import { changeWord, duration, shortMoney, usePeriods } from "@/ui/words";
    number is the backend's own; where it has none the reason stands there, never a nought. */
 
 
-export function StatsView({ top, q, period, setPeriod }: { top: ReactNode; q: ReturnType<typeof useStats>; period: Period; setPeriod: (p: Period) => void }) {
+export function StatsView({ q, period, setPeriod }: { q: ReturnType<typeof useStats>; period: Period; setPeriod: (p: Period) => void }) {
   const { t } = useI18n();
   const { c } = useTheme();
-  const page = usePage();
+  const page = usePage("pane");
   const periods = usePeriods();
   const [pulled, setPulled] = useState(false);
   const s = q.data;
@@ -25,7 +25,6 @@ export function StatsView({ top, q, period, setPeriod }: { top: ReactNode; q: Re
   };
   return (
     <ScrollView {...page.list} contentContainerStyle={[page.room, { gap: 14 }]} refreshControl={<RefreshControl refreshing={pulled} onRefresh={pull} progressViewOffset={page.wheel} tintColor={c.muted} colors={[c.cta]} progressBackgroundColor={c.card} />}>
-      {top}
       {s && s.state !== "on" ? (
         <Empty icon="chart" title={t("CRM ishlamayapti")} text={t("Statistika CRM yoqilgandan keyin yig'iladi. CRM targetolog.ai saytida yoqiladi.")} />
       ) : (
