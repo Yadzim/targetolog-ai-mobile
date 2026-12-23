@@ -103,7 +103,7 @@ Yangi narsa chizishdan oldin shu ro'yxatga qaraladi. Ikki joyda kerak bo'lgan na
 - **Bo'limlar surilishi.** `Pager` dagi bo'lim o'zi yonga suriladigan bo'lsa (CRM doskasi), uning chetidan o'tgan
   surish keyingi bo'limga o'tkazadi (`step`).
 
-Android'da pastki menyu — ilovaning o'zi chizadigan ixcham suzuvchi kapsula (One UI 9). iOS'da — tizimning tab bari.
+Android'da pastki menyu — ilovaning o'zi chizadigan ixcham suzuvchi kapsula (One UI 9), balandligi 56 (`BAR`): ichidagi tugma 44 bo'lib qoladi. iOS'da — tizimning tab bari.
 
 ## 7. Har ekranning to'rt holati
 

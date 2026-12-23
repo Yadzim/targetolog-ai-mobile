@@ -524,8 +524,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
 /* ---------------- page ---------------- */
 
-/** How high the app's own bar stands on Android. iOS draws its bar itself and tells the list about it. */
-export const BAR = 64;
+/** How high the app's own bar stands on Android: less, and a tab inside its padding and border is under 44 to press.
+    iOS draws its bar itself and tells the list about it. */
+export const BAR = 56;
 const ios = Platform.OS === "ios";
 
 /** Where a list stands: a tab of its own (its title scrolls with it), a page opened over the tabs (the phone's header
