@@ -19,7 +19,7 @@ Namuna ekranlar: Asosiy, Reklama, Sotuv (Statistika · CRM · Lidlar), Profil, T
 ## 2. Ranglar
 
 Hamma rang `src/ui/theme.tsx` dagi tokenlardan: `const { c } = useTheme()`. Ekran faylida `#hex` yozilmaydi —
-istisno: tarmoq logolari, `TILE` va `PEOPLE` (ikki mavzuda ham bir xil turadigan to'ldirishlar).
+istisno: `Logo`, `LogoMark`, tarmoq logolari, `TILE` va `PEOPLE` (ikki mavzuda ham bir xil turadigan to'ldirishlar).
 
 | Token | Nima uchun |
 |---|---|
@@ -68,7 +68,7 @@ Yangi narsa chizishdan oldin shu ro'yxatga qaraladi. Ikki joyda kerak bo'lgan na
 
 | Komponent | Qachon |
 |---|---|
-| `BusinessHeader` | har tab tepasida: biznes nomi va almashtirish; ostida qisqa holat («Sarflangan: …») |
+| `BusinessHeader` | har tab tepasida: ilova belgisi (`LogoMark`), biznes nomi va almashtirish; ostida qisqa holat («Sarflangan: …») |
 | `Segments` | 2–4 ko'rinish orasida tanlash (davr, Statistika/CRM/Lidlar) |
 | `Chips` | ko'p filtr, yonga suriladi; soni bilan |
 | `Pager` | tab ichidagi bo'limlar: surilganda keyingisiga o'tadi, `Segments` bilan birga |
@@ -77,6 +77,8 @@ Yangi narsa chizishdan oldin shu ro'yxatga qaraladi. Ikki joyda kerak bo'lgan na
 | `Head` | bo'lim sarlavhasi (Profilda ishlatilmaydi — u yerda guruhlarning o'zi yetarli) |
 | `Tile` | sozlamalar qatoridagi rangli kvadrat ikonka |
 | `Person` | odam doirasi: ismdan rang, harflar |
+| `Logo` | ilovaning o'z logosi (kirish sahifasi); mavzuga qarab to'q ko'k yoki oq |
+| `LogoMark` | logoning qisqa «.ai» belgisi kvadratda; to'liq nom sig'maydigan joyda (`BusinessHeader`) |
 | `NetworkLogo`, `Networks` | reklama tarmog'i qayerda tilga olinsa — logosi bilan |
 | `Button` | `primary` (ekranda bitta), `plain`, `tint`, `ok`, `danger`; `small` — matn yonida |
 | `Action` | odam sahifasidagi yonma-yon amallar (Qo'ng'iroq, Izoh, Vazifa) |

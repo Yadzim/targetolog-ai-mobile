@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState, type ComponentRef } from "react";
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ApiError } from "@/api/client";
 import { askReset, login } from "@/api/queries";
@@ -8,6 +8,7 @@ import { session } from "@/api/session";
 import { LOCALES, useI18n } from "@/i18n";
 import { Icon } from "@/ui/Icon";
 import { Button, Card, Field, Notice, Option, Row, Sheet, T, useErrorText } from "@/ui/kit";
+import { Logo } from "@/ui/Logo";
 import { useTheme } from "@/ui/theme";
 
 export default function Login() {
@@ -49,12 +50,14 @@ export default function Login() {
         </Row>
         {/* The rest stands in the middle of what is left under the language. */}
         <View style={{ flexGrow: 1, justifyContent: "center", gap: 18 }}>
-        <View style={{ alignItems: "center", gap: 14, paddingBottom: 6 }}>
-          <Image source={require("../../assets/splash.png")} style={{ width: 72, height: 72 }} accessibilityIgnoresInvertColors />
+        <View style={{ alignItems: "center", gap: 20, paddingBottom: 6 }}>
+          <Logo />
           <View style={{ gap: 6 }}>
-            <T size="title" weight={700} heading style={{ textAlign: "center" }}>
-              {forgot ? t("Parolni tiklash") : "targetolog.ai"}
-            </T>
+            {forgot ? (
+              <T size="title" weight={700} heading style={{ textAlign: "center" }}>
+                {t("Parolni tiklash")}
+              </T>
+            ) : null}
             <T tone="muted" style={{ textAlign: "center" }}>
               {forgot ? t("Emailingizga yangi parol qo'yish havolasini yuboramiz.") : t("Reklama va lidlaringiz telefoningizda.")}
             </T>

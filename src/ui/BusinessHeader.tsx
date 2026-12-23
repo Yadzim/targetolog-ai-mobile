@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useBusiness } from "@/api/business";
 import { useI18n } from "@/i18n";
 import { Icon } from "./Icon";
+import { LogoMark } from "./Logo";
 import { NetworkLogo } from "./NetworkLogo";
 import { Option, Row, Sheet, T } from "./kit";
 import { useTheme } from "./theme";
@@ -18,11 +19,7 @@ export function BusinessHeader({ sub }: { sub?: string }) {
   return (
     <>
       <Pressable accessibilityRole={many ? "button" : "header"} accessibilityLabel={many ? `${business?.name ?? ""}. ${t("Biznesni almashtirish")}` : business?.name} disabled={!many} onPress={() => setOpen(true)} style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 52, paddingHorizontal: 4, opacity: pressed ? 0.6 : 1 })}>
-        <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: c.cta, alignItems: "center", justifyContent: "center" }}>
-          <Text maxFontSizeMultiplier={1} style={{ color: c.ctaFg, fontSize: 20, fontWeight: "700" }}>
-            {(business?.name ?? "").trim().slice(0, 1).toUpperCase() || "—"}
-          </Text>
-        </View>
+        <LogoMark />
         <View style={{ flex: 1 }}>
           <Row gap={4}>
             <T size="xl" weight={700} lines={1} style={{ flexShrink: 1 }}>
