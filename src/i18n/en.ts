@@ -177,6 +177,7 @@ export const en: Record<keyof typeof ru, string> = {
   "Tozalash": "Clear",
   "Yuklanmoqda": "Loading",
   "Nimadir xato ketdi. Qayta urinib ko'ring.": "Something went wrong. Try again.",
+  "Reklama tarmog'i hali tasdiqlamadi. Birozdan keyin reklama holatini tekshiring.": "The ad network has not confirmed yet. Check the ad's status in a little while.",
   "Internet yo'q yoki server javob bermadi. Qayta urinib ko'ring.": "No internet, or the server did not answer. Try again.",
   "CRM'da sizga joy ajratilmagan. Egasiga ayting.": "You have no seat in the CRM. Tell the owner.",
   "Avval targetolog.ai saytida CRM parolingizni almashtiring.": "First change your CRM password on the targetolog.ai website.",

@@ -15,17 +15,17 @@ export function SwitchAd({ a, locked, onCard }: { a: Pick<Campaign, "id" | "name
   const [open, setOpen] = useState(false);
   const toast = useToast();
   const say = useErrorText();
-  const flip = useCampaignSwitch();
+  const flip = useCampaignSwitch({
+    done: did => toast(did === "pause" ? t("Reklama to'xtatildi") : t("Reklama yoqildi")),
+    failed: e => toast(say(e), "danger"),
+  });
   const action = a.status === "paused" ? "resume" : "pause";
   const can = !locked && mayEditAds(a.network.id) && !a.controls.watched && !a.rejection && !a.frozenSince && (action === "pause" ? a.controls.canPause : a.controls.canResume);
   if (!can && !flip.isPending) return null;
   const word = action === "pause" ? t("To'xtatish") : t("Yoqish");
   const go = () => {
     setOpen(false);
-    flip.mutate(
-      { id: a.id, action },
-      { onSuccess: () => toast(action === "pause" ? t("Reklama to'xtatildi") : t("Reklama yoqildi")), onError: e => toast(say(e), "danger") },
-    );
+    flip.mutate({ id: a.id, action });
   };
   const early = action === "pause" && a.controls.learning;
   return (

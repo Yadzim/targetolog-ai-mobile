@@ -417,6 +417,7 @@ export function useErrorText() {
       if (!(e instanceof ApiError)) return t("Nimadir xato ketdi. Qayta urinib ko'ring.");
       if (e.status === 0) return t("Internet yo'q yoki server javob bermadi. Qayta urinib ko'ring.");
       if (e.message) return e.message;
+      if (e.code === "unconfirmed") return t("Reklama tarmog'i hali tasdiqlamadi. Birozdan keyin reklama holatini tekshiring.");
       if (e.code === "crm_seat") return t("CRM'da sizga joy ajratilmagan. Egasiga ayting.");
       if (e.code === "crm_password") return t("Avval targetolog.ai saytida CRM parolingizni almashtiring.");
       if (e.code === "crm_off" || e.code === "crm_soon") return t("CRM hozir o'chirilgan.");

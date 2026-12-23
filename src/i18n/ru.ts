@@ -175,6 +175,7 @@ export const ru = {
   "Tozalash": "Очистить",
   "Yuklanmoqda": "Загружается",
   "Nimadir xato ketdi. Qayta urinib ko'ring.": "Что-то пошло не так. Попробуйте ещё раз.",
+  "Reklama tarmog'i hali tasdiqlamadi. Birozdan keyin reklama holatini tekshiring.": "Рекламная сеть ещё не подтвердила. Проверьте статус рекламы немного позже.",
   "Internet yo'q yoki server javob bermadi. Qayta urinib ko'ring.": "Нет интернета или сервер не ответил. Попробуйте ещё раз.",
   "CRM'da sizga joy ajratilmagan. Egasiga ayting.": "Для вас нет места в CRM. Сообщите владельцу.",
   "Avval targetolog.ai saytida CRM parolingizni almashtiring.": "Сначала смените пароль CRM на сайте targetolog.ai.",

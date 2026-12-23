@@ -1,9 +1,7 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useRef, useState, type ReactNode } from "react";
 import { FlatList, RefreshControl, ScrollView, View, useWindowDimensions, type GestureResponderEvent } from "react-native";
-import { useBusiness } from "@/api/business";
-import { readColumn, type Board, type Column, type CrmCard, type Flag, type useBoard } from "@/api/queries";
+import { useColumn, type Board, type Column, type CrmCard, type Flag, type useBoard } from "@/api/queries";
 import { useI18n } from "@/i18n";
 import { dueOf, formatMoment, formatPhone, minorMoney } from "@/lib/format";
 import { CallButton } from "@/ui/CallButton";
@@ -91,17 +89,9 @@ export function BoardView({ top, board, q, flag, setFlag, step }: { top: ReactNo
 function ColumnView({ col, width, currency, q, flag, refresh }: { col: Column; width: number; currency: string; q: string; flag: Flag; refresh: () => Promise<unknown> }) {
   const { t, locale } = useI18n();
   const { c, dark } = useTheme();
-  const { business } = useBusiness();
   const [pulled, setPulled] = useState(false);
-  const id = col.stage.id;
   // The board carries the top of every column; the rest of one comes only when asked for.
-  const more = useInfiniteQuery({
-    queryKey: ["crm", business?.id ?? "", "column", id, q, flag],
-    queryFn: ({ pageParam }) => readColumn(id, pageParam, q, flag),
-    initialPageParam: col.next_start ?? 0,
-    getNextPageParam: last => (last.hidden > 0 ? last.next_start : undefined),
-    enabled: false,
-  });
+  const more = useColumn(col.stage.id, col.next_start ?? 0, q, flag);
   const extra = more.data?.pages ?? [];
   const seen = new Set<string>();
   // A card that moved up between two reads would otherwise be listed twice.

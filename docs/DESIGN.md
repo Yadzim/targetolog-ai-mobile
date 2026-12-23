@@ -107,7 +107,7 @@ Android'da pastki menyu — ilovaning o'zi chizadigan ixcham suzuvchi kapsula (O
 
 Har ekran chiziladi: **yuklanmoqda** (`Skeleton`, joy sakramaydi), **bo'sh** (`Empty` — nima qilish kerakligini
 aytadi), **xato** (`Failed` — qayta urinish bilan), **to'la**. Yangi ma'lumot kelayotganda eski ma'lumot xiralashib
-turadi (`keepPreviousData`), ekran bo'shab qolmaydi. Demo (`src/demo`) har holatni ko'rsata olishi kerak.
+turadi, ekran bo'shab qolmaydi; boshqa biznesga o'tilganda esa eskisi ko'rsatilmaydi (`keepWithin`). Demo (`src/demo`) har holatni ko'rsata olishi kerak.
 
 ## 8. Amallar
 

@@ -60,6 +60,9 @@ export interface Init {
   json?: unknown;
   /** Sent without the session: signing in, asking for a password link. */
   anonymous?: boolean;
+  /** The business the call speaks for. A flow of several calls passes the one it began with: the reader may switch
+      meanwhile. Unnamed, it is the one on screen when the call is made. */
+  scope?: Scope;
 }
 
 export function urlOf(path: string, query: Init["query"] = {}, s = scope): string {
@@ -69,13 +72,17 @@ export function urlOf(path: string, query: Init["query"] = {}, s = scope): strin
   return `${API_URL}/api${path.startsWith("/v3/") ? "" : "/v1"}${path}${tail ? `?${tail}` : ""}`;
 }
 
-type Send = (url: string, init: RequestInit) => Promise<Response>;
-async function overNetwork(url: string, init: RequestInit): Promise<Response> {
+type Answer = Pick<Response, "ok" | "status" | "json">;
+type Send = (url: string, init: RequestInit) => Promise<Answer>;
+async function overNetwork(url: string, init: RequestInit): Promise<Answer> {
   const stop = new AbortController();
   // A stalled connection must end in an error the reader can retry, not in an endless spinner.
   const timer = setTimeout(() => stop.abort(), TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: stop.signal });
+    const res = await fetch(url, { ...init, signal: stop.signal });
+    // Read under the same clock: a connection can stall after the headers too.
+    const text = await res.text();
+    return { ok: res.ok, status: res.status, json: async () => JSON.parse(text) as unknown };
   } catch {
     throw new ApiError(0, "network", "");
   } finally {
@@ -115,27 +122,31 @@ async function refreshOnce(): Promise<boolean> {
   throw new ApiError(r.status, "refresh_failed", "");
 }
 
-async function raw(path: string, init: Init, retried = false): Promise<Response> {
+async function raw(path: string, init: Init, at: Scope, retried = false): Promise<Answer> {
   // Signed in from the last visit: the access token was never stored, so it is asked for first.
   if (!init.anonymous && !session.access && session.refresh) await refreshSession();
   const used = session.access;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (init.json !== undefined) headers["Content-Type"] = "application/json";
   if (!init.anonymous && used) headers.Authorization = `Bearer ${used}`;
-  if (!init.anonymous && scope.business && PER_BUSINESS.test(path)) headers["X-Business"] = scope.business;
-  const res = await send(urlOf(path, init.query), { method: init.method ?? "GET", headers, body: init.json === undefined ? undefined : JSON.stringify(init.json) });
+  if (!init.anonymous && at.business && PER_BUSINESS.test(path)) headers["X-Business"] = at.business;
+  const res = await send(urlOf(path, init.query, at), { method: init.method ?? "GET", headers, body: init.json === undefined ? undefined : JSON.stringify(init.json) });
   if (res.status !== 401 || init.anonymous || retried) return res;
   // Another call may have refreshed while this one was on its way: its token is tried before spending one more.
-  if (session.access !== used || (await refreshSession())) return raw(path, init, true);
+  if (session.access !== used || (await refreshSession())) return raw(path, init, at, true);
   return res;
 }
 
 /** JSON in, JSON out. An empty answer (204) is `undefined`. */
 export async function api<T>(path: string, init: Init = {}): Promise<T> {
-  const res = await raw(path, init);
+  const res = await raw(path, init, init.scope ?? scope);
   if (res.status === 204) return undefined as T;
-  const data: unknown = await res.json().catch(() => null);
+  const data: unknown = await res.json().catch(() => {
+    // A page of a proxy or a cut answer is no answer: passed on as empty, it would leave the screen waiting forever.
+    if (res.ok) throw new ApiError(0, "unreadable", "");
+    return null;
+  });
   if (!res.ok) throw toError(res.status, data);
   return data as T;
 }
-export const post = <T,>(path: string, json?: unknown, query?: Init["query"]) => api<T>(path, { method: "POST", json, query });
+export const post = <T,>(path: string, json?: unknown, init?: Pick<Init, "query" | "scope">) => api<T>(path, { ...init, method: "POST", json });

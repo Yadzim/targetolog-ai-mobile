@@ -85,6 +85,25 @@ test("refusals are read in every shape the backend writes them", () => {
   expect(toError(502, null)).toMatchObject({ code: "http_502", message: "" });
 });
 
+describe("an answer that did not arrive whole", () => {
+  const { fetch } = globalThis;
+  afterEach(() => {
+    globalThis.fetch = fetch;
+    jest.useRealTimers();
+  });
+  test("is an error, not an empty success", async () => {
+    globalThis.fetch = async () => ({ ok: true, status: 200, text: async () => '{"rows": [' }) as Response;
+    expect(await fails(api("/leads"))).toMatchObject({ status: 0, code: "unreadable" });
+  });
+  test("ends in an error when it stalls after its headers", async () => {
+    jest.useFakeTimers();
+    globalThis.fetch = async (_, init) => ({ ok: true, status: 200, text: () => new Promise((_done, no) => init?.signal?.addEventListener("abort", () => no(new Error("aborted")))) }) as Response;
+    const said = fails(api("/leads"));
+    await jest.advanceTimersByTimeAsync(30_000);
+    expect(await said).toMatchObject({ status: 0, code: "network" });
+  });
+});
+
 describe("stopping an advert", () => {
   const state = { level: "campaign", externalId: "x1", pending: false, stalled: false, failure: null, action: null, tries: 0, pollSeconds: 0 };
   test("is done only once the network has answered", async () => {
@@ -101,5 +120,23 @@ describe("stopping an advert", () => {
     expect((await fails(press("1", "pause")))?.message).toBe("Obuna tugagan");
     setTransport(async () => reply(200, { ...state, failure: { text: "Meta rad etdi", fix: null } }));
     expect((await fails(press("1", "pause")))?.message).toBe("Meta rad etdi");
+  });
+  test("a network that never confirmed is not a success", async () => {
+    setTransport(async () => reply(200, { ...state, pending: true, stalled: true }));
+    expect((await fails(press("1", "pause")))?.code).toBe("unconfirmed");
+    // The press was taken and only the read after it was lost.
+    setTransport(async url => (url.endsWith("/pause") ? reply(200, { ...state, pending: true }) : reply(503)));
+    expect((await fails(press("1", "pause")))?.code).toBe("unconfirmed");
+  });
+  test("is followed in the name of the business it was pressed in", async () => {
+    await session.set({ access_token: "a", refresh_token: "r" });
+    const named: (string | undefined)[] = [];
+    setTransport(async (_, init) => {
+      named.push((init.headers as Record<string, string>)["X-Business"]);
+      setScope({ business: "B", pair: null, member: false });
+      return reply(200, { ...state, pending: named.length === 1 });
+    });
+    await press("1", "pause", { business: "A", pair: null, member: false });
+    expect(named).toEqual(["A", "A"]);
   });
 });

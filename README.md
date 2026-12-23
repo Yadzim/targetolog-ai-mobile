@@ -15,6 +15,9 @@ npm run check      # lint + tiplar + testlar — har o'zgarishdan keyin
 npm run api:types  # frontend repodagi docs/api/openapi.json dan src/api/schema.ts ni yangilaydi
 ```
 
+`react-test-renderer` faqat testlar uchun: biznes almashganda va sahifadan chiqilganda so'rov hook'lari qanday ishlashini
+komponentsiz tekshirib bo'lmaydi. Ilovaga kirmaydi.
+
 ## Android APK (lokal)
 
 JDK 17 va Android SDK kerak. `android/` papkasi generatsiya qilinadi, git'ga qo'shilmaydi.

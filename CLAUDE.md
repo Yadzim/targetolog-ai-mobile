@@ -41,7 +41,7 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
 - **Ro'yxat** — `FlatList`, `ScrollView` ichida `map` emas (o'nta qatordan ko'p bo'lsa). `keyExtractor` barqaror id.
 - **Qayta chizish.** Ro'yxat qatoriga yangi obyekt yoki funksiya har renderda berilmaydi, agar u qatorni qayta
   chizdirsa. Og'ir hisob `useMemo` da, faqat o'lchab ko'rilgandan keyin.
-- **So'rovlar.** Har kalit biznes bo'yicha ajralgan (`useScopeKey`). Ko'rinmayotgan ekran o'zi so'ramaydi:
+- **So'rovlar.** Har kalit biznes bo'yicha ajralgan (`useScope`). Ko'rinmayotgan ekran o'zi so'ramaydi:
   `enabled` va `refetchInterval` ko'rinish holatiga bog'langan (`Pager` → `inView`). Davr almashganda eski javob
   turadi (`keepPreviousData`). O'zgarmaydigan narsa (reklama rasmlari) `staleTime` bilan saqlanadi.
 - **Chizish.** Grafik — bitta `Path`, ustun boshiga element emas. Ikonka SVG'si bir marta o'qiladi va keshlanadi.

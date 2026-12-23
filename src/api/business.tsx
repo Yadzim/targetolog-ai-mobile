@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ApiError, api, setScope, type S } from "./client";
+import { ApiError, api, setScope, type S, type Scope } from "./client";
 
 /* Who is signed in and which business the app stands on. Every screen speaks for that one business. */
 
@@ -59,6 +59,8 @@ export function accessOf(member: boolean, b: Card | null) {
 interface Value {
   profile: Profile;
   business: Card | null;
+  /** The same business as its calls name it. */
+  scope: Scope;
   all: Card[];
   choose: (id: string) => void;
   may: ReturnType<typeof accessOf>;
@@ -91,8 +93,9 @@ export function BusinessProvider({ children, waiting, failed }: { children: Reac
     if (!profile.data || !list.data || chosen === undefined) return null;
     const business = pickBusiness(list.data.all, chosen, list.data.currentPair);
     // Set before any screen below asks for anything, so no call can go out in another business's name.
-    setScope({ business: business?.id ?? null, pair: metaPair(business), member: profile.data.member });
-    return { profile: profile.data, business, all: list.data.all, choose, may: accessOf(profile.data.member, business), mayEditAds: p => !member || !!business?.access.grants.some(g => g.area === "ads" && g.level === "edit" && g.provider === p) };
+    const scope = { business: business?.id ?? null, pair: metaPair(business), member: profile.data.member };
+    setScope(scope);
+    return { profile: profile.data, business, scope, all: list.data.all, choose, may: accessOf(profile.data.member, business), mayEditAds: p => !member || !!business?.access.grants.some(g => g.area === "ads" && g.level === "edit" && g.provider === p) };
   }, [profile.data, list.data, chosen, choose, member]);
   if (value) return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
   const error = profile.error ?? list.error;
