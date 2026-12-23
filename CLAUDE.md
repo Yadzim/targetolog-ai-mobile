@@ -23,6 +23,7 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
 | `src/ui` | dizayn tokenlari, umumiy komponentlar | `src/api` dan import qilmaydi, `SwitchAd`/`BusinessHeader` kabi ma'lumotli bo'laklardan tashqari |
 | `src/api` | so'rovlar, sessiya, biznes tanlash, tiplar (`schema.ts` — generatsiya) | ekran `fetch` chaqirmaydi, faqat shu hook'lar |
 | `src/i18n` | o'zbekcha — kalit, `ru.ts`/`en.ts` — tarjima | |
+| `plugins` | Android loyihasini sozlaydigan expo plaginlari | `app.json` hal qila olmagan narsagina |
 | `src/demo` | namuna backend | javob shakli haqiqiy backend bilan bir xil |
 
 ## Kod uslubi
@@ -43,17 +44,20 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
   chizdirsa. Og'ir hisob `useMemo` da, faqat o'lchab ko'rilgandan keyin.
 - **So'rovlar.** Har kalit biznes bo'yicha ajralgan (`useScope`). Ko'rinmayotgan ekran o'zi so'ramaydi:
   `enabled` va `refetchInterval` ko'rinish holatiga bog'langan (`Pager` → `inView`). Davr almashganda eski javob
-  turadi (`keepPreviousData`). O'zgarmaydigan narsa (reklama rasmlari) `staleTime` bilan saqlanadi.
+  turadi, boshqa biznesnikidan tashqari (`keepWithin`). So'rov kalitidagi biznes nomidan yuboriladi (`scope`). O'zgarmaydigan narsa (reklama rasmlari) `staleTime` bilan saqlanadi.
 - **Chizish.** Grafik — bitta `Path`, ustun boshiga element emas. Ikonka SVG'si bir marta o'qiladi va keshlanadi.
   Rasm `Image` bilan, kerakli o'lchamda.
 - **Animatsiya** — faqat `transform`/`opacity`, `useNativeDriver: true`. JS'da har kadr hisoblanadigan animatsiya
   yo'q. Surish va varaqlash — tizimning `ScrollView` (`pagingEnabled`), qo'shimcha kutubxona emas.
 - **Kutubxona.** Yangi paket faqat mavjud vosita yetmasa qo'shiladi va README da sababi yoziladi. Blur, Lottie,
   og'ir grafik kutubxonalari ishlatilmaydi.
-- **Ilova hajmi.** Android APK hozir ~13 MB (faqat arm64). Release'da R8 va resurs qisqartirish yoqilgan,
+- **Ilova hajmi.** Android APK hozir ~12,5 MB (faqat arm64). Release'da R8 va resurs qisqartirish yoqilgan,
   `.so` fayllar siqilgan (`app.json` → `expo-build-properties`). JS ishlatmaydigan native kutubxona `package.json` →
   `expo.autolinking.exclude` ga yoziladi (hozir reanimated, worklets, gesture-handler — expo-router olib keladi,
-  ilova ishlatmaydi). Yangi paketdan keyin APK hajmi solishtiriladi.
+  ilova ishlatmaydi). `Image` GIF ko'rsatmaydi (`gifEnabled`), oddiy WebP'ni Android o'zi ochadi (`webpEnabled` shuning
+  uchun o'chirilgan). Tizim matnlari faqat uz, ru, en (`plugins/android-locales.js`): ilovaga til qo'shilsa, u yerga ham
+  yoziladi. JS siqilmaydi (`enableBundleCompression`): 1,4 MB tejaydi, lekin har ochilishda qayta yoyiladi. Yangi
+  paketdan keyin APK hajmi solishtiriladi.
 - **Ishga tushish.** Shrift yuklanmaydi; birinchi ekrangacha faqat sessiya, til va mavzu o'qiladi.
 
 ## Ma'lumot va xatolar

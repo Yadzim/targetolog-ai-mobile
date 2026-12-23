@@ -43,6 +43,7 @@
       ],
       "expo-localization",
       "expo-status-bar",
+      "./plugins/android-locales",
       [
         "expo-splash-screen",
         {
@@ -61,7 +62,9 @@
           "android": {
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
-            "useLegacyPackaging": true
+            "useLegacyPackaging": true,
+            "gifEnabled": false,
+            "webpEnabled": false
           }
         }
       ]

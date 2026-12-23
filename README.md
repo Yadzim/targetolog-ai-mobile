@@ -27,8 +27,8 @@ npx expo prebuild --platform android
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-Demo APK uchun buyruq oldiga `EXPO_PUBLIC_DEMO=1` qo'yiladi. APK ~13 MB: hajm sozlamalari `app.json` da
-(`expo-build-properties`), ishlatilmaydigan native kutubxonalar `package.json` → `expo.autolinking.exclude` da. Hozircha release APK debug kalit bilan imzolanadi:
+Demo APK uchun buyruq oldiga `EXPO_PUBLIC_DEMO=1` qo'yiladi. APK ~12,5 MB: hajm sozlamalari `app.json` da
+(`expo-build-properties`, `plugins/android-locales.js`), ishlatilmaydigan native kutubxonalar `package.json` → `expo.autolinking.exclude` da. Hozircha release APK debug kalit bilan imzolanadi:
 sinash uchun yetadi, Google Play uchun alohida kalit kerak.
 
 ## iOS simulyator
@@ -52,6 +52,7 @@ Simulyatorda telefon ilovasi yo'q: «Qo'ng'iroq qilish» u yerda hech narsa ochm
 | `src/ui` | mavzu ranglari va umumiy komponentlar — qoidalari [docs/DESIGN.md](docs/DESIGN.md) da |
 | `src/i18n` | o'zbekcha matn — kalit; `ru.ts` va `en.ts` da tarjima yetishmasa, tip tekshiruvi o'tmaydi |
 | `src/demo` | namuna biznes; oddiy build'ga kirmaydi |
+| `plugins` | Android loyihasini sozlaydigan expo plaginlari |
 
 ## Birinchi versiyada yo'q
 
