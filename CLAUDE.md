@@ -54,7 +54,7 @@ npm run api:types -- ../../frontend/targetolog-ai-frontend/docs/api/openapi.json
 - **Ilova hajmi.** Android APK hozir ~12,5 MB (faqat arm64). Release'da R8 va resurs qisqartirish yoqilgan,
   `.so` fayllar siqilgan (`app.json` → `expo-build-properties`). JS ishlatmaydigan native kutubxona `package.json` →
   `expo.autolinking.exclude` ga yoziladi (hozir reanimated, worklets, gesture-handler — expo-router olib keladi,
-  ilova ishlatmaydi). `Image` GIF ko'rsatmaydi (`gifEnabled`), oddiy WebP'ni Android o'zi ochadi (`webpEnabled` shuning
+  ilova ishlatmaydi). Harakatli GIF uchun kutubxona yo'q (`gifEnabled`), bir kadrli GIF chiqadi, oddiy WebP'ni Android o'zi ochadi (`webpEnabled` shuning
   uchun o'chirilgan). Tizim matnlari faqat uz, ru, en (`plugins/android-locales.js`): ilovaga til qo'shilsa, u yerga ham
   yoziladi. JS siqilmaydi (`enableBundleCompression`): 1,4 MB tejaydi, lekin har ochilishda qayta yoyiladi. Yangi
   paketdan keyin APK hajmi solishtiriladi.
